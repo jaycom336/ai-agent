@@ -46,10 +46,15 @@ function validateMessages(messages: any): boolean {
   return true;
 }
 
-export const runtime = "edge";
+export const runtime = "nodejs";
 
 export async function POST(req: NextRequest) {
   try {
+    console.log("[API/CHAT] Request received");
+    console.log("[API/CHAT] FREELLM_BASE_URL:", process.env.FREELLM_BASE_URL);
+    console.log("[API/CHAT] FREELLM_API_KEY:", process.env.FREELLM_API_KEY ? "SET" : "NOT SET");
+    console.log("[API/CHAT] FREELLM_MODEL:", process.env.FREELLM_MODEL);
+
     const forwarded = req.headers.get("x-forwarded-for");
     const ip = forwarded ? forwarded.split(",")[0].trim() : "unknown";
     if (!checkRateLimit(ip)) {
@@ -93,6 +98,7 @@ Balas dalam bahasa Indonesia kecuali diminta sebaliknya. Gunakan markdown untuk 
     ];
 
     const client = getFreeLLMClient();
+    console.log("[API/CHAT] Connecting to:", process.env.FREELLM_BASE_URL, "model:", model);
     const stream = await client.chat.completions.create({
       model: model,
       messages: messagesWithSystem as any,
